@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Toolbar -->
+    <string name="tool_pen">Kalem</string>
+    <string name="tool_eraser">Silgi</string>
+    <string name="action_size">Boyut</string>
+    <string name="action_undo">Geri al</string>
+    <string name="action_redo">Yinele</string>
+    <string name="action_fit">Sığdır</string>
+    <string name="action_menu">Menü</string>
+
+    <!-- Generic buttons -->
+    <string name="btn_ok">Tamam</string>
+    <string name="btn_cancel">İptal</string>
+    <string name="btn_close">Kapat</string>
+    <string name="btn_clear">Temizle</string>
+    <string name="btn_retry">Yeniden dene</string>
+    <string name="btn_storage">Depolama</string>
+    <string name="btn_continue">Devam</string>
+
+    <!-- Menu -->
+    <string name="menu_clear">Sayfayı temizle</string>
+    <string name="menu_toolbar_left">Araç çubuğunu sola taşı</string>
+    <string name="menu_toolbar_right">Araç çubuğunu sağa taşı</string>
+    <string name="menu_grid_is_on">Izgara: açık (gizlemek için dokun)</string>
+    <string name="menu_grid_is_off">Izgara: kapalı (göstermek için dokun)</string>
+    <string name="menu_palm_is_on">Avuç içi engelleme: açık (kapatmak için dokun)</string>
+    <string name="menu_palm_is_off">Avuç içi engelleme: kapalı (açmak için dokun)</string>
+    <string name="menu_storage">Depolama…</string>
+    <string name="menu_about">Hakkında</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_clear_title">Bu sayfa temizlensin mi?</string>
+    <string name="dialog_clear_message">Tüm çizgiler silinecek. Geri alabilirsin.</string>
+    <string name="size_title">Kalem kalınlığı</string>
+    <string name="about_message_fmt">Sürüm %1$s\nMatematik ve geometri için hafif, parmakla kullanıma uygun bir defter.\n\nhttps://github.com/black-eagle-1903/Fingra</string>
+
+    <!-- Storage -->
+    <string name="storage_title">Depolama</string>
+    <string name="storage_location_sd">Konum: SD kart</string>
+    <string name="storage_location_internal">Konum: dahili hafıza</string>
+    <string name="storage_path_fmt">Klasör: %1$s</string>
+    <string name="storage_free_fmt">Boş alan: %1$s</string>
+    <string name="storage_unavailable_fmt">Kullanılamıyor: %1$s</string>
+    <string name="btn_use_sd">SD kartı kullan</string>
+    <string name="btn_use_internal">Dahili hafızayı kullan…</string>
+    <string name="internal_warn_title">Dahili hafıza kullanılsın mı?</string>
+    <string name="internal_warn_message">Bu cihazın dahili hafızası neredeyse dolu olabilir. Notlar, ayarlar ve geçici dosyalar oraya yazılacak. Ekrandaki çizim yeni konuma kaydedilir (orada kayıtlı bir not varsa değiştirilir; yedek kopya saklanır).</string>
+    <string name="sd_switch_title">SD kart kullanılsın mı?</string>
+    <string name="sd_switch_message">Ekrandaki çizim SD karta kaydedilir (orada kayıtlı bir not varsa değiştirilir; yedek kopya saklanır).</string>
+    <string name="reason_no_sd">SD kart bulunamadı.</string>
+    <string name="reason_not_writable">Depolama klasörüne yazılamıyor.</string>
+    <string name="reason_prepare_failed">Depolama klasörü hazırlanamadı.</string>
+    <string name="banner_blocked_fmt">Depolama kullanılamıyor: %1$s Hiçbir şey kaybolmasın diye çizim kapalı. Kartı tak ve Yeniden dene\'ye dokun.</string>
+    <string name="banner_save_failed_fmt">Kaydedilemedi: %1$s Son değişikliklerin henüz kaydedilmedi.</string>
+    <string name="load_failed">Kayıtlı not okunamadı. Bozuk dosyanın bir kopyası saklandı.</string>
+</resources>

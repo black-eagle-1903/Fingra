@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Fingra</string>
+
+    <!-- Toolbar -->
+    <string name="tool_pen">Pen</string>
+    <string name="tool_eraser">Eraser</string>
+    <string name="action_size">Size</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_redo">Redo</string>
+    <string name="action_fit">Fit</string>
+    <string name="action_menu">Menu</string>
+
+    <!-- Generic buttons -->
+    <string name="btn_ok">OK</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_close">Close</string>
+    <string name="btn_clear">Clear</string>
+    <string name="btn_retry">Retry</string>
+    <string name="btn_storage">Storage</string>
+    <string name="btn_continue">Continue</string>
+
+    <!-- Menu -->
+    <string name="menu_clear">Clear page</string>
+    <string name="menu_toolbar_left">Move toolbar to the left</string>
+    <string name="menu_toolbar_right">Move toolbar to the right</string>
+    <string name="menu_grid_is_on">Grid: on (tap to hide)</string>
+    <string name="menu_grid_is_off">Grid: off (tap to show)</string>
+    <string name="menu_palm_is_on">Palm rejection: on (tap to turn off)</string>
+    <string name="menu_palm_is_off">Palm rejection: off (tap to turn on)</string>
+    <string name="menu_storage">Storage…</string>
+    <string name="menu_about">About</string>
+
+    <!-- Dialogs -->
+    <string name="dialog_clear_title">Clear this page?</string>
+    <string name="dialog_clear_message">All strokes will be removed. You can undo this.</string>
+    <string name="size_title">Pen width</string>
+    <string name="size_value_fmt">%1$.2f dp</string>
+    <string name="about_message_fmt">Version %1$s\nA lightweight, finger-friendly notebook for math and geometry.\n\nhttps://github.com/black-eagle-1903/Fingra</string>
+
+    <!-- Storage -->
+    <string name="storage_title">Storage</string>
+    <string name="storage_location_sd">Location: SD card</string>
+    <string name="storage_location_internal">Location: internal memory</string>
+    <string name="storage_path_fmt">Folder: %1$s</string>
+    <string name="storage_free_fmt">Free space: %1$s</string>
+    <string name="storage_unavailable_fmt">Not available: %1$s</string>
+    <string name="btn_use_sd">Use SD card</string>
+    <string name="btn_use_internal">Use internal memory…</string>
+    <string name="internal_warn_title">Use internal memory?</string>
+    <string name="internal_warn_message">Internal memory on this device may be nearly full. Notes, settings and temporary files will be written there. The drawing on screen is saved to the new location (an existing note there is replaced; a backup copy is kept).</string>
+    <string name="sd_switch_title">Use the SD card?</string>
+    <string name="sd_switch_message">The drawing on screen is saved to the SD card (an existing note there is replaced; a backup copy is kept).</string>
+    <string name="reason_no_sd">No SD card was found.</string>
+    <string name="reason_not_writable">The storage folder is not writable.</string>
+    <string name="reason_prepare_failed">The storage folder could not be prepared.</string>
+    <string name="banner_blocked_fmt">Storage unavailable: %1$s Drawing is disabled so nothing gets lost. Insert the card and tap Retry.</string>
+    <string name="banner_save_failed_fmt">Could not save: %1$s Your latest changes are NOT saved yet.</string>
+    <string name="load_failed">The saved note could not be read. A copy of the damaged file was kept.</string>
+</resources>
