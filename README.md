@@ -5,7 +5,7 @@ A **lightweight, finger-friendly notebook for math and geometry** on Android.
 Fingra is built for people who solve problems by hand on a small or old tablet **without a stylus**:
 draw equations and figures with a finger, zoom in for fine writing, and never lose a drawing.
 
-> Status: **0.1.0 – stage 1** (drawing, storage, autosave). See the [roadmap](docs/ROADMAP.md).
+> Status: **0.2.0** (stage 1 + finger-writing comfort).  See the [roadmap](docs/ROADMAP.md).
 
 ## Design principles
 
@@ -28,6 +28,8 @@ draw equations and figures with a finger, zoom in for fine writing, and never lo
 - Optional graph-paper grid
 - Autosave + restore of drawing and view position
 - SD-card-first storage with clear warnings
+- Toolbar that slides away while drawing (tap the edge handle to bring it back), movable to either side
+- Finger-writing helpers: line smoothing, optional pen offset above the fingertip, one-tap zoom presets
 - English and Turkish UI
 
 ## Install on a device

@@ -24,6 +24,7 @@ import io.github.blackeagle1903.fingra.storage.NoteStore
 import io.github.blackeagle1903.fingra.storage.Settings
 import io.github.blackeagle1903.fingra.storage.StorageManager
 import io.github.blackeagle1903.fingra.ui.DrawingView
+import io.github.blackeagle1903.fingra.ui.EdgeHandle
 import io.github.blackeagle1903.fingra.ui.ToolbarView
 import java.io.File
 import java.io.IOException
@@ -48,6 +49,7 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
     private lateinit var root: LinearLayout
     private lateinit var drawingView: DrawingView
     private lateinit var toolbar: ToolbarView
+    private lateinit var handle: EdgeHandle
     private lateinit var content: FrameLayout
     private lateinit var banner: LinearLayout
     private lateinit var bannerText: TextView
@@ -57,6 +59,7 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
     private var store: NoteStore? = null
     private var documentLoaded = false
     private var bannerKind = BANNER_NONE
+    private var toolbarShown = true
 
     // Change tracking: unsaved changes exist while changeSeq != savedSeq.
     private var changeSeq = 0L
@@ -104,6 +107,7 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
         drawingView = DrawingView(this)
         drawingView.listener = this
         toolbar = ToolbarView(this, this)
+        handle = EdgeHandle(this).apply { setOnClickListener { showToolbar() } }
 
         bannerText = TextView(this).apply {
             setTextColor(Color.WHITE)
@@ -165,15 +169,72 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
     }
 
     private fun placeToolbar() {
+        (toolbar.parent as? ViewGroup)?.removeView(toolbar)
+        (handle.parent as? ViewGroup)?.removeView(handle)
         root.removeAllViews()
-        val toolbarParams = LinearLayout.LayoutParams(dp(ToolbarView.WIDTH_DP), ViewGroup.LayoutParams.MATCH_PARENT)
+        val width = dp(ToolbarView.WIDTH_DP)
+        val side = if (settings.toolbarOnRight) Gravity.RIGHT else Gravity.LEFT
         val contentParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
-        if (settings.toolbarOnRight) {
+
+        if (settings.toolbarAutoHide) {
+            // Overlay mode: the canvas keeps its size, so nothing jumps when the toolbar slides away.
             root.addView(content, contentParams)
-            root.addView(toolbar, toolbarParams)
+            content.addView(toolbar, FrameLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT, side))
+            content.addView(
+                handle,
+                FrameLayout.LayoutParams(dp(HANDLE_WIDTH_DP), dp(HANDLE_HEIGHT_DP), side or Gravity.CENTER_VERTICAL)
+            )
+            handle.onRight = settings.toolbarOnRight
+            banner.bringToFront()
+            applyToolbarVisibility(animate = false)
         } else {
-            root.addView(toolbar, toolbarParams)
-            root.addView(content, contentParams)
+            // Docked mode: the toolbar sits beside the canvas and is always visible.
+            toolbar.animate().cancel()
+            toolbar.translationX = 0f
+            toolbar.visibility = View.VISIBLE
+            handle.visibility = View.GONE
+            val toolbarParams = LinearLayout.LayoutParams(width, ViewGroup.LayoutParams.MATCH_PARENT)
+            if (settings.toolbarOnRight) {
+                root.addView(content, contentParams)
+                root.addView(toolbar, toolbarParams)
+            } else {
+                root.addView(toolbar, toolbarParams)
+                root.addView(content, contentParams)
+            }
+        }
+    }
+
+    private fun showToolbar() {
+        toolbarShown = true
+        applyToolbarVisibility(animate = true)
+    }
+
+    private fun hideToolbar() {
+        if (!settings.toolbarAutoHide || !toolbarShown) return
+        toolbarShown = false
+        applyToolbarVisibility(animate = true)
+    }
+
+    private fun applyToolbarVisibility(animate: Boolean) {
+        if (!settings.toolbarAutoHide) return
+        val w = if (toolbar.width > 0) toolbar.width.toFloat() else dp(ToolbarView.WIDTH_DP).toFloat()
+        val hiddenX = if (settings.toolbarOnRight) w else -w
+        toolbar.animate().cancel()
+        if (toolbarShown) {
+            toolbar.visibility = View.VISIBLE
+            handle.visibility = View.GONE
+            if (animate) toolbar.animate().translationX(0f).setDuration(ANIMATION_MS).start()
+            else toolbar.translationX = 0f
+        } else {
+            handle.visibility = View.VISIBLE
+            if (animate) {
+                toolbar.animate().translationX(hiddenX).setDuration(ANIMATION_MS)
+                    .withEndAction { if (!toolbarShown) toolbar.visibility = View.INVISIBLE }
+                    .start()
+            } else {
+                toolbar.translationX = hiddenX
+                toolbar.visibility = View.INVISIBLE
+            }
         }
     }
 
@@ -181,6 +242,8 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
         drawingView.gridEnabled = settings.gridEnabled
         drawingView.palmRejection = settings.palmRejection
         drawingView.penWidthPx = settings.penWidthDp * resources.displayMetrics.density
+        drawingView.smoothingAlpha = SMOOTHING_ALPHA[settings.smoothing.coerceIn(0, 2)]
+        drawingView.penOffsetPx = PEN_OFFSET_DP[settings.penOffset.coerceIn(0, 2)] * resources.displayMetrics.density
         val color = settings.colorIndex.coerceIn(0, ToolbarView.COLORS.size - 1)
         drawingView.penColor = ToolbarView.COLORS[color]
         toolbar.setColorIndex(color)
@@ -268,6 +331,10 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
     override fun onHistoryChanged() {
         toolbar.setHistoryState(drawingView.document.canUndo, drawingView.document.canRedo)
     }
+
+    override fun onDrawStarted() = hideToolbar()
+
+    override fun onZoomChanged(percent: Int) = toolbar.setZoomPercent(percent)
 
     private fun scheduleSave(delayMs: Long) {
         mainHandler.removeCallbacks(saveRunnable)
@@ -357,16 +424,27 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
 
     override fun onFit() = drawingView.fitToContent()
 
+    override fun onZoomCycle() {
+        val current = drawingView.currentScale()
+        val next = ZOOM_PRESETS.firstOrNull { it > current * 1.02f } ?: ZOOM_PRESETS[0]
+        drawingView.zoomTo(next)
+    }
+
     override fun onMenu() = showMenu()
 
     // ---------------------------------------------------------------- dialogs
 
     private fun showMenu() {
+        val levels = arrayOf(R.string.level_off, R.string.level_light, R.string.level_strong)
+        val offsets = arrayOf(R.string.level_off, R.string.offset_small, R.string.offset_large)
         val items = arrayOf(
             getString(R.string.menu_clear),
             getString(if (settings.toolbarOnRight) R.string.menu_toolbar_left else R.string.menu_toolbar_right),
+            getString(if (settings.toolbarAutoHide) R.string.menu_autohide_is_on else R.string.menu_autohide_is_off),
             getString(if (settings.gridEnabled) R.string.menu_grid_is_on else R.string.menu_grid_is_off),
             getString(if (settings.palmRejection) R.string.menu_palm_is_on else R.string.menu_palm_is_off),
+            getString(R.string.menu_smoothing_fmt, getString(levels[settings.smoothing.coerceIn(0, 2)])),
+            getString(R.string.menu_offset_fmt, getString(offsets[settings.penOffset.coerceIn(0, 2)])),
             getString(R.string.menu_storage),
             getString(R.string.menu_about)
         )
@@ -380,17 +458,33 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
                         persistSettings()
                     }
                     2 -> {
+                        settings.toolbarAutoHide = !settings.toolbarAutoHide
+                        toolbarShown = true
+                        placeToolbar()
+                        persistSettings()
+                    }
+                    3 -> {
                         settings.gridEnabled = !settings.gridEnabled
                         drawingView.gridEnabled = settings.gridEnabled
                         persistSettings()
                     }
-                    3 -> {
+                    4 -> {
                         settings.palmRejection = !settings.palmRejection
                         drawingView.palmRejection = settings.palmRejection
                         persistSettings()
                     }
-                    4 -> showStorageDialog()
-                    5 -> showAbout()
+                    5 -> {
+                        settings.smoothing = (settings.smoothing + 1) % 3
+                        applySettings()
+                        persistSettings()
+                    }
+                    6 -> {
+                        settings.penOffset = (settings.penOffset + 1) % 3
+                        applySettings()
+                        persistSettings()
+                    }
+                    7 -> showStorageDialog()
+                    8 -> showAbout()
                 }
             }
             .show()
@@ -522,6 +616,12 @@ class MainActivity : Activity(), DrawingView.Listener, ToolbarView.Callbacks {
         const val SAVE_DELAY_MS = 1200L
         const val RETRY_DELAY_MS = 15_000L
         const val WIDTH_STEP_DP = 0.25f
+        const val ANIMATION_MS = 160L
+        const val HANDLE_WIDTH_DP = 30
+        const val HANDLE_HEIGHT_DP = 110
+        val ZOOM_PRESETS = floatArrayOf(1f, 1.5f, 2f, 3f)
+        val SMOOTHING_ALPHA = floatArrayOf(1f, 0.5f, 0.25f)
+        val PEN_OFFSET_DP = floatArrayOf(0f, 20f, 40f)
         const val BANNER_NONE = 0
         const val BANNER_BLOCKED = 1
         const val BANNER_SAVE_FAILED = 2

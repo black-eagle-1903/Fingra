@@ -21,7 +21,8 @@ io.github.blackeagle1903.fingra
 │   └── Settings            properties file inside the storage root
 └── ui/
     ├── DrawingView         infinite canvas, touch handling, rendering
-    └── ToolbarView         vertical tool strip built in code (no XML layouts)
+    ├── ToolbarView         vertical tool strip built in code (no XML layouts)
+    └── EdgeHandle          small tab at the screen edge while the toolbar is hidden
 ```
 
 ## Key decisions
@@ -33,6 +34,8 @@ io.github.blackeagle1903.fingra
 - **Touch rules.** First finger draws; a second finger within 150 ms turns the gesture into pan/zoom
   and discards the accidental dot; later extra touches (palms) are ignored; palm-sized contacts are
   ignored when the device reports contact size.
+- **Toolbar overlay.** With auto-hide on, the toolbar floats over the canvas (the canvas never resizes, so the drawing does not jump). With auto-hide off it is docked beside the canvas.
+- **Finger-writing helpers.** Smoothing is a per-event low-pass filter on world coordinates (the last raw point is always appended). The optional pen offset shifts the pen above the fingertip by a fixed number of screen pixels.
 - **No silent fallback to internal memory.** See `StorageManager`. All temporary/cache files must go
   through `StorageManager.State.Ready.cacheDir`, never `Context.cacheDir`.
 - **Autosave.** Every stroke change schedules a save after 1.2 s; the byte array is produced on the

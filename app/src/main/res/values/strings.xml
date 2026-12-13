@@ -10,6 +10,7 @@
     <string name="action_redo">Redo</string>
     <string name="action_fit">Fit</string>
     <string name="action_menu">Menu</string>
+    <string name="zoom_fmt">%1$d%%</string>
 
     <!-- Generic buttons -->
     <string name="btn_ok">OK</string>
@@ -24,6 +25,15 @@
     <string name="menu_clear">Clear page</string>
     <string name="menu_toolbar_left">Move toolbar to the left</string>
     <string name="menu_toolbar_right">Move toolbar to the right</string>
+    <string name="menu_autohide_is_on">Toolbar auto-hide: on (tap to turn off)</string>
+    <string name="menu_autohide_is_off">Toolbar auto-hide: off (tap to turn on)</string>
+    <string name="menu_smoothing_fmt">Line smoothing: %1$s (tap to change)</string>
+    <string name="menu_offset_fmt">Pen offset above finger: %1$s (tap to change)</string>
+    <string name="level_off">off</string>
+    <string name="level_light">light</string>
+    <string name="level_strong">strong</string>
+    <string name="offset_small">small</string>
+    <string name="offset_large">large</string>
     <string name="menu_grid_is_on">Grid: on (tap to hide)</string>
     <string name="menu_grid_is_off">Grid: off (tap to show)</string>
     <string name="menu_palm_is_on">Palm rejection: on (tap to turn off)</string>

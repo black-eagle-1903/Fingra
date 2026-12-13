@@ -14,6 +14,7 @@ import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
  * The drawing surface: an infinite canvas that is drawn on with one finger and panned/zoomed
@@ -43,6 +44,12 @@ class DrawingView(context: Context) : View(context) {
 
         /** Undo/redo availability may have changed. */
         fun onHistoryChanged()
+
+        /** A finger started drawing (used to auto-hide the toolbar). */
+        fun onDrawStarted()
+
+        /** The zoom level changed (percent, 100 = one screen pixel per world unit). */
+        fun onZoomChanged(percent: Int)
     }
 
     private enum class Mode { IDLE, DRAWING, GESTURE, WAIT }
@@ -58,6 +65,7 @@ class DrawingView(context: Context) : View(context) {
             tx = value.viewTx
             ty = value.viewTy
             cancelInteraction()
+            notifyZoom()
             invalidate()
         }
 
@@ -69,6 +77,15 @@ class DrawingView(context: Context) : View(context) {
 
     var palmRejection = true
     var inputEnabled = true
+
+    /**
+     * Low-pass factor for incoming points: 1 = raw input, smaller = smoother but laggier.
+     * Removes fingertip jitter; the final raw point is always added so strokes end where the finger lifted.
+     */
+    var smoothingAlpha = 0.5f
+
+    /** The pen draws this many screen pixels above the fingertip so the finger does not hide the line. */
+    var penOffsetPx = 0f
 
     var gridEnabled = true
         set(value) {
@@ -106,6 +123,14 @@ class DrawingView(context: Context) : View(context) {
     private var current: Stroke? = null
     private var lastWx = 0f
     private var lastWy = 0f
+    private var filteredWx = 0f
+    private var filteredWy = 0f
+    private var rawWx = 0f
+    private var rawWy = 0f
+    private var showHead = false
+    private var headSx = 0f
+    private var headSy = 0f
+    private var lastNotifiedPercent = -1
     private val pendingErase = LinkedHashSet<Stroke>()
     private var showEraser = false
     private var eraserSx = 0f
@@ -153,8 +178,34 @@ class DrawingView(context: Context) : View(context) {
             ty = height / 2f - box.centerY() * scale
         }
         storeView()
+        notifyZoom()
         listener?.onViewChanged()
         invalidate()
+    }
+
+    fun currentScale(): Float = scale
+
+    /** Sets the zoom level around the center of the view. */
+    fun zoomTo(target: Float) {
+        val cx = width / 2f
+        val cy = height / 2f
+        val wx = (cx - tx) / scale
+        val wy = (cy - ty) / scale
+        scale = target.coerceIn(MIN_SCALE, MAX_SCALE)
+        tx = cx - wx * scale
+        ty = cy - wy * scale
+        storeView()
+        notifyZoom()
+        listener?.onViewChanged()
+        invalidate()
+    }
+
+    private fun notifyZoom() {
+        val percent = (scale * 100f).roundToInt()
+        if (percent != lastNotifiedPercent) {
+            lastNotifiedPercent = percent
+            listener?.onZoomChanged(percent)
+        }
     }
 
     /** Commits a stroke that is in progress (used when the app goes to the background). */
@@ -193,6 +244,7 @@ class DrawingView(context: Context) : View(context) {
         canvas.restore()
 
         if (showEraser) canvas.drawCircle(eraserSx, eraserSy, ERASER_RADIUS_DP * density, cursorPaint)
+        if (showHead) canvas.drawCircle(headSx, headSy, HEAD_RING_DP * density, cursorPaint)
     }
 
     private fun drawStroke(canvas: Canvas, s: Stroke) {
@@ -267,9 +319,9 @@ class DrawingView(context: Context) : View(context) {
                 val i = e.findPointerIndex(drawId)
                 if (i < 0) return
                 for (h in 0 until e.historySize) {
-                    extendStroke(e.getHistoricalX(i, h), e.getHistoricalY(i, h))
+                    extendStroke(e.getHistoricalX(i, h), e.getHistoricalY(i, h) - penOffsetPx)
                 }
-                extendStroke(e.getX(i), e.getY(i))
+                extendStroke(e.getX(i), e.getY(i) - penOffsetPx)
                 invalidate()
             }
             Mode.GESTURE -> updateGesture(e)
@@ -327,15 +379,22 @@ class DrawingView(context: Context) : View(context) {
         strokeStartTime = e.eventTime
         activeTool = tool
         val sx = e.getX(index)
-        val sy = e.getY(index)
+        val sy = e.getY(index) - penOffsetPx
         val wx = toWorldX(sx)
         val wy = toWorldY(sy)
         lastWx = wx
         lastWy = wy
+        filteredWx = wx
+        filteredWy = wy
+        rawWx = wx
+        rawWy = wy
         if (activeTool == Tool.PEN) {
             val s = Stroke(penColor, penWidthPx / scale)
             s.add(wx, wy)
             current = s
+            showHead = penOffsetPx > 0f
+            headSx = sx
+            headSy = sy
         } else {
             pendingErase.clear()
             showEraser = true
@@ -343,6 +402,7 @@ class DrawingView(context: Context) : View(context) {
             eraserSy = sy
             eraseAt(wx, wy)
         }
+        listener?.onDrawStarted()
         invalidate()
     }
 
@@ -351,13 +411,19 @@ class DrawingView(context: Context) : View(context) {
         val wy = toWorldY(sy)
         if (activeTool == Tool.PEN) {
             val s = current ?: return
-            val dx = wx - lastWx
-            val dy = wy - lastWy
+            rawWx = wx
+            rawWy = wy
+            headSx = sx
+            headSy = sy
+            filteredWx += smoothingAlpha * (wx - filteredWx)
+            filteredWy += smoothingAlpha * (wy - filteredWy)
+            val dx = filteredWx - lastWx
+            val dy = filteredWy - lastWy
             val minDist = MIN_POINT_DISTANCE_PX / scale
             if (dx * dx + dy * dy < minDist * minDist) return
-            s.add(wx, wy)
-            lastWx = wx
-            lastWy = wy
+            s.add(filteredWx, filteredWy)
+            lastWx = filteredWx
+            lastWy = filteredWy
         } else {
             eraserSx = sx
             eraserSy = sy
@@ -385,11 +451,14 @@ class DrawingView(context: Context) : View(context) {
             val s = current
             current = null
             if (s != null && s.pointCount > 0) {
+                // Smoothing lags behind the finger; finish exactly where the finger lifted.
+                if (rawWx != lastWx || rawWy != lastWy) s.add(rawWx, rawWy)
                 s.trim()
                 document.addStroke(s)
                 listener?.onDocumentChanged()
                 listener?.onHistoryChanged()
             }
+            showHead = false
         } else {
             showEraser = false
             if (pendingErase.isNotEmpty()) {
@@ -406,6 +475,7 @@ class DrawingView(context: Context) : View(context) {
         current = null
         pendingErase.clear()
         showEraser = false
+        showHead = false
     }
 
     private fun afterHistoryChange() {
@@ -452,6 +522,7 @@ class DrawingView(context: Context) : View(context) {
         lastCy = cy
         lastDist = dist
         storeView()
+        notifyZoom()
         invalidate()
     }
 
@@ -471,6 +542,7 @@ class DrawingView(context: Context) : View(context) {
         const val GESTURE_GRACE_MS = 150L
         const val MIN_POINT_DISTANCE_PX = 0.7f
         const val ERASER_RADIUS_DP = 12f
+        const val HEAD_RING_DP = 7f
         const val PALM_MM = 16f
         const val GRID_DP = 32f
         const val MIN_GRID_STEP_PX = 10f

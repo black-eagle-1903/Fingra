@@ -8,6 +8,7 @@
     <string name="action_redo">Yinele</string>
     <string name="action_fit">Sığdır</string>
     <string name="action_menu">Menü</string>
+    <string name="zoom_fmt">%1$d%%</string>
 
     <!-- Generic buttons -->
     <string name="btn_ok">Tamam</string>
@@ -22,6 +23,15 @@
     <string name="menu_clear">Sayfayı temizle</string>
     <string name="menu_toolbar_left">Araç çubuğunu sola taşı</string>
     <string name="menu_toolbar_right">Araç çubuğunu sağa taşı</string>
+    <string name="menu_autohide_is_on">Araç çubuğunu otomatik gizle: açık (kapatmak için dokun)</string>
+    <string name="menu_autohide_is_off">Araç çubuğunu otomatik gizle: kapalı (açmak için dokun)</string>
+    <string name="menu_smoothing_fmt">Çizgi yumuşatma: %1$s (değiştirmek için dokun)</string>
+    <string name="menu_offset_fmt">Kalem parmağın üstünde: %1$s (değiştirmek için dokun)</string>
+    <string name="level_off">kapalı</string>
+    <string name="level_light">hafif</string>
+    <string name="level_strong">güçlü</string>
+    <string name="offset_small">az</string>
+    <string name="offset_large">çok</string>
     <string name="menu_grid_is_on">Izgara: açık (gizlemek için dokun)</string>
     <string name="menu_grid_is_off">Izgara: kapalı (göstermek için dokun)</string>
     <string name="menu_palm_is_on">Avuç içi engelleme: açık (kapatmak için dokun)</string>
@@ -32,6 +42,7 @@
     <!-- Dialogs -->
     <string name="dialog_clear_title">Bu sayfa temizlensin mi?</string>
     <string name="dialog_clear_message">Tüm çizgiler silinecek. Geri alabilirsin.</string>
+    <string name="size_value_fmt">%1$.2f dp</string>
     <string name="size_title">Kalem kalınlığı</string>
     <string name="about_message_fmt">Sürüm %1$s\nMatematik ve geometri için hafif, parmakla kullanıma uygun bir defter.\n\nhttps://github.com/black-eagle-1903/Fingra</string>
 

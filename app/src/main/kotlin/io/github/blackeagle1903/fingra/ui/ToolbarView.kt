@@ -23,6 +23,7 @@ class ToolbarView(context: Context, private val callbacks: Callbacks) : ScrollVi
         fun onUndo()
         fun onRedo()
         fun onFit()
+        fun onZoomCycle()
         fun onMenu()
     }
 
@@ -31,6 +32,7 @@ class ToolbarView(context: Context, private val callbacks: Callbacks) : ScrollVi
     private val eraserButton: Button
     private val undoButton: Button
     private val redoButton: Button
+    private val zoomButton: Button
     private val swatches = ArrayList<View>()
     private var selectedColor = 0
 
@@ -58,6 +60,7 @@ class ToolbarView(context: Context, private val callbacks: Callbacks) : ScrollVi
         undoButton = addButton(column, R.string.action_undo) { callbacks.onUndo() }.also { spaceAbove(it) }
         redoButton = addButton(column, R.string.action_redo) { callbacks.onRedo() }
         addButton(column, R.string.action_fit) { callbacks.onFit() }.also { spaceAbove(it) }
+        zoomButton = addButton(column, R.string.zoom_fmt) { callbacks.onZoomCycle() }
         addButton(column, R.string.action_menu) { callbacks.onMenu() }
 
         addView(column, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -80,6 +83,10 @@ class ToolbarView(context: Context, private val callbacks: Callbacks) : ScrollVi
             if (i == selectedColor) d.setStroke(dp(3), ACCENT) else d.setStroke(dp(1), 0xFFB0B4BC.toInt())
             swatches[i].background = d
         }
+    }
+
+    fun setZoomPercent(percent: Int) {
+        zoomButton.text = context.getString(R.string.zoom_fmt, percent)
     }
 
     fun setHistoryState(canUndo: Boolean, canRedo: Boolean) {

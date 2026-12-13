@@ -19,6 +19,15 @@ class Settings {
     var gridEnabled = true
     var palmRejection = true
 
+    /** Slide the toolbar away while drawing and leave a small handle to bring it back. */
+    var toolbarAutoHide = true
+
+    /** Input smoothing: 0 = off, 1 = light, 2 = strong. */
+    var smoothing = 1
+
+    /** Pen offset above the fingertip so the finger does not cover the line: 0 = off, 1 = small, 2 = large. */
+    var penOffset = 0
+
     fun load(file: File) {
         if (!file.exists()) return
         try {
@@ -30,6 +39,9 @@ class Settings {
             colorIndex = (p.getProperty("color_index")?.toIntOrNull() ?: 0).coerceAtLeast(0)
             gridEnabled = p.getProperty("grid_enabled", "true").toBoolean()
             palmRejection = p.getProperty("palm_rejection", "true").toBoolean()
+            toolbarAutoHide = p.getProperty("toolbar_auto_hide", "true").toBoolean()
+            smoothing = (p.getProperty("smoothing")?.toIntOrNull() ?: 1).coerceIn(0, 2)
+            penOffset = (p.getProperty("pen_offset")?.toIntOrNull() ?: 0).coerceIn(0, 2)
         } catch (e: IOException) {
             // Unreadable settings are not worth failing for: keep the defaults.
         } catch (e: IllegalArgumentException) {
@@ -45,6 +57,9 @@ class Settings {
         p.setProperty("color_index", colorIndex.toString())
         p.setProperty("grid_enabled", gridEnabled.toString())
         p.setProperty("palm_rejection", palmRejection.toString())
+        p.setProperty("toolbar_auto_hide", toolbarAutoHide.toString())
+        p.setProperty("smoothing", smoothing.toString())
+        p.setProperty("pen_offset", penOffset.toString())
         file.parentFile?.mkdirs()
         FileOutputStream(file).use { p.store(it, "Fingra settings") }
     }
